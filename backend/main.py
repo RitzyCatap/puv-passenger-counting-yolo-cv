@@ -1,7 +1,7 @@
-﻿from fastapi import FastAPI
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from db import get_connection
-from app.api.routes import puvs, auth
+from app.api.routes import puvs, auth, counting_records
 
 app = FastAPI(
     title="PUV Passenger Counting API",
@@ -49,6 +49,7 @@ app.add_middleware(
 
 app.include_router(puvs.router)
 app.include_router(auth.router)
+app.include_router(counting_records.router)
 
 
 @app.get("/health")
