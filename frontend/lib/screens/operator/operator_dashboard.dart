@@ -6,11 +6,9 @@ import '../../services/session_manager.dart';
 import '../../services/auth_service.dart';
 import '../../services/api_service.dart';
 import '../../widgets/dashboard_layout.dart';
-import '../dashboard_overview.dart';
+import '../live_records_screen.dart';
 import '../puv_management_screen.dart';
 import '../passenger_counting_screen.dart';
-import '../counting_history_screen.dart';
-import '../reports_screen.dart';
 
 class OperatorDashboard extends StatefulWidget {
   const OperatorDashboard({super.key});
@@ -130,9 +128,8 @@ class _OperatorDashboardState extends State<OperatorDashboard> {
   Widget _buildSectionContent() {
     switch (_selectedSection) {
       case DashboardSection.overview:
-        return DashboardOverview(
-          role: DashboardRole.operator,
-          onSectionChanged: _changeSection,
+        return LiveRecordsScreen(
+          mode: LiveRecordsMode.overview,
           onStartCounting: _startCounting,
         );
 
@@ -143,10 +140,10 @@ class _OperatorDashboardState extends State<OperatorDashboard> {
         return const PuvManagementScreen(role: DashboardRole.operator);
 
       case DashboardSection.countingHistory:
-        return const CountingHistoryScreen();
+        return const LiveRecordsScreen(mode: LiveRecordsMode.history);
 
       case DashboardSection.reports:
-        return const ReportsScreen();
+        return const LiveRecordsScreen(mode: LiveRecordsMode.reports);
 
       case DashboardSection.userManagement:
         return const Center(

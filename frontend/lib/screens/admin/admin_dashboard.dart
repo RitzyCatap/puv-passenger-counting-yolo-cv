@@ -6,11 +6,10 @@ import '../../services/session_manager.dart';
 import '../../services/auth_service.dart';
 import '../../services/api_service.dart';
 import '../../widgets/dashboard_layout.dart';
-import '../dashboard_overview.dart';
+import '../live_records_screen.dart';
 import '../puv_management_screen.dart';
 import '../passenger_counting_screen.dart';
-import '../counting_history_screen.dart';
-import '../reports_screen.dart';
+
 import 'user_management_screen.dart';
 
 class AdminDashboard extends StatefulWidget {
@@ -127,9 +126,8 @@ class _AdminDashboardState extends State<AdminDashboard> {
   Widget _buildSectionContent() {
     switch (_selectedSection) {
       case DashboardSection.overview:
-        return DashboardOverview(
-          role: DashboardRole.admin,
-          onSectionChanged: _changeSection,
+        return LiveRecordsScreen(
+          mode: LiveRecordsMode.overview,
           onStartCounting: _startCounting,
         );
 
@@ -140,10 +138,10 @@ class _AdminDashboardState extends State<AdminDashboard> {
         return const PuvManagementScreen(role: DashboardRole.admin);
 
       case DashboardSection.countingHistory:
-        return const CountingHistoryScreen();
+        return const LiveRecordsScreen(mode: LiveRecordsMode.history);
 
       case DashboardSection.reports:
-        return const ReportsScreen();
+        return const LiveRecordsScreen(mode: LiveRecordsMode.reports);
 
       case DashboardSection.userManagement:
         return const UserManagementScreen();
