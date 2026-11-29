@@ -5,6 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:file_picker/file_picker.dart';
 
 import '../constants/app_colors.dart';
+import '../models/puv_model.dart';
+import '../services/api_service.dart';
+import '../services/counting_service.dart';
+import '../services/puv_service.dart';
+import '../services/session_manager.dart';
 import '../widgets/app_button.dart';
 import '../widgets/detection_results.dart';
 
@@ -23,7 +28,7 @@ class _PassengerCountingScreenState extends State<PassengerCountingScreen> {
   String? _imageName;
   int? _imageSize;
 
-  double _confidenceThreshold = 0.50;
+  double _confidenceThreshold = 0.25;
 
   bool _isPickingImage = false;
   bool _isProcessing = false;
@@ -33,6 +38,84 @@ class _PassengerCountingScreenState extends State<PassengerCountingScreen> {
 
   DetectionStatus _detectionStatus = DetectionStatus.idle;
 
+  PassengerDetectionResult? _detectionResult;
+
+  final CountingService _countingService = CountingService();
+  final PuvService _puvService = PuvService();
+  final SessionManager _session = SessionManager.instance;
+
+  List<PuvModel> _availablePuvs = [];
+  int? _selectedPuvId;
+
+  bool _loadingPuvs = false;
+  String? _puvLoadError;
+
+  @override
+  void initState() {
+    super.initState();
+
+    if (_session.accessToken != null) {
+      _loadPuvs();
+    }
+  }
+
+  @override
+  void dispose() {
+    _countingService.dispose();
+    _puvService.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadPuvs() async {
+    if (_loadingPuvs || _isProcessing) return;
+
+    final token = _session.accessToken;
+
+    if (token == null) return;
+
+    setState(() {
+      _loadingPuvs = true;
+      _puvLoadError = null;
+    });
+
+    try {
+      final vehicles = await _puvService.getPuvs(accessToken: token);
+
+      if (!mounted || _session.accessToken != token) return;
+
+      setState(() {
+        _availablePuvs = vehicles;
+
+        if (!vehicles.any((puv) => puv.puvId == _selectedPuvId)) {
+          _selectedPuvId = null;
+        }
+      });
+    } on ApiException catch (error) {
+      if (!mounted || _session.accessToken != token) return;
+
+      if (error.statusCode == 401) {
+        _session.clearSession();
+        return;
+      }
+
+      setState(() {
+        _puvLoadError = error.message;
+      });
+    } catch (_) {
+      if (!mounted || _session.accessToken != token) return;
+
+      setState(() {
+        _puvLoadError = 'Unable to retrieve registered vehicles.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _loadingPuvs = false;
+        });
+      }
+    }
+  }
+
   // ==========================================================
   // RESET DETECTION RESULTS
   // ==========================================================
@@ -40,6 +123,7 @@ class _PassengerCountingScreenState extends State<PassengerCountingScreen> {
   void _resetDetectionResults() {
     _detectionStatus = DetectionStatus.idle;
     _detectionErrorMessage = null;
+    _detectionResult = null;
   }
 
   // ==========================================================
@@ -186,16 +270,28 @@ class _PassengerCountingScreenState extends State<PassengerCountingScreen> {
   // ==========================================================
   // PROCESS IMAGE
   //
-  // Temporary frontend-only implementation.
-  // Actual detection requires the YOLO backend API.
+  // Actual YOLO passenger detection.
+  // Uses the authenticated passenger counting API.
   // ==========================================================
 
   Future<void> _processImage() async {
-    if (_isProcessing || _isPickingImage) return;
+    if (_isProcessing || _isPickingImage || _loadingPuvs) return;
 
-    if (_imageBytes == null) {
+    final image = _imageBytes;
+
+    if (image == null) {
       setState(() {
         _errorMessage = 'Please select an image before processing.';
+      });
+
+      return;
+    }
+
+    final token = _session.accessToken;
+
+    if (token == null) {
+      setState(() {
+        _errorMessage = 'Please sign in before processing an image.';
       });
 
       return;
@@ -205,26 +301,50 @@ class _PassengerCountingScreenState extends State<PassengerCountingScreen> {
       _isProcessing = true;
       _errorMessage = null;
       _detectionErrorMessage = null;
-
+      _detectionResult = null;
       _detectionStatus = DetectionStatus.processing;
     });
 
-    // Temporary delay for frontend state testing.
-    // Replace with the actual backend request later.
-    await Future.delayed(const Duration(milliseconds: 1500));
+    try {
+      final result = await _countingService.processImage(
+        imageBytes: image,
+        confidenceThreshold: _confidenceThreshold,
+        accessToken: token,
+        puvId: _selectedPuvId,
+      );
 
-    if (!mounted) return;
+      if (!mounted || _session.accessToken != token) return;
 
-    setState(() {
-      _isProcessing = false;
+      setState(() {
+        _detectionResult = result;
+        _detectionStatus = DetectionStatus.completed;
+      });
+    } on ApiException catch (error) {
+      if (!mounted || _session.accessToken != token) return;
 
-      _detectionStatus = DetectionStatus.failed;
+      if (error.statusCode == 401) {
+        _session.clearSession();
+        return;
+      }
 
-      _detectionErrorMessage =
-          'Passenger detection is not connected to '
-          'the backend yet. No counting record '
-          'has been created.';
-    });
+      setState(() {
+        _detectionStatus = DetectionStatus.failed;
+        _detectionErrorMessage = error.message;
+      });
+    } catch (_) {
+      if (!mounted || _session.accessToken != token) return;
+
+      setState(() {
+        _detectionStatus = DetectionStatus.failed;
+        _detectionErrorMessage = 'Unable to complete passenger counting.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isProcessing = false;
+        });
+      }
+    }
   }
 
   // ==========================================================
@@ -235,7 +355,7 @@ class _PassengerCountingScreenState extends State<PassengerCountingScreen> {
     if (_isProcessing || _isPickingImage) return;
 
     setState(() {
-      _confidenceThreshold = 0.50;
+      _confidenceThreshold = 0.25;
       _errorMessage = null;
 
       _resetDetectionResults();
@@ -731,34 +851,73 @@ class _PassengerCountingScreenState extends State<PassengerCountingScreen> {
         const Text(
           'Select PUV (optional)',
           style: TextStyle(
-            fontSize: 14,
+            fontSize: 13,
             fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
           ),
         ),
+        const SizedBox(height: 8),
 
-        const SizedBox(height: 9),
+        InputDecorator(
+          decoration: const InputDecoration(
+            prefixIcon: Icon(Icons.directions_bus_outlined),
+            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<int>(
+              value: _selectedPuvId ?? 0,
+              isExpanded: true,
+              items: [
+                const DropdownMenuItem<int>(
+                  value: 0,
+                  child: Text('No vehicle selected'),
+                ),
+                ..._availablePuvs.map(
+                  (puv) => DropdownMenuItem<int>(
+                    value: puv.puvId,
+                    child: Text(
+                      '${puv.puvType} #${puv.puvId} '
+                      '(${puv.capacity} capacity)',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ],
+              onChanged: _isProcessing || _isPickingImage || _loadingPuvs
+                  ? null
+                  : (value) {
+                      setState(() {
+                        _selectedPuvId = value == 0 ? null : value;
 
-        const TextField(
-          enabled: false,
-          decoration: InputDecoration(
-            hintText: 'No vehicle selected',
-            prefixIcon: Icon(Icons.directions_bus_outlined, size: 20),
-            suffixIcon: Icon(Icons.keyboard_arrow_down),
+                        _resetDetectionResults();
+                      });
+                    },
+            ),
           ),
         ),
 
         const SizedBox(height: 8),
 
-        const Text(
-          'Registered vehicles will become selectable '
-          'after the vehicle API is connected.',
-          style: TextStyle(
-            fontSize: 12,
-            height: 1.5,
-            color: AppColors.textSecondary,
+        if (_loadingPuvs)
+          const LinearProgressIndicator()
+        else if (_puvLoadError != null) ...[
+          Text(
+            _puvLoadError!,
+            style: const TextStyle(color: AppColors.error, fontSize: 12),
           ),
-        ),
+          TextButton(
+            onPressed: _isProcessing ? null : _loadPuvs,
+            child: const Text('Retry loading vehicles'),
+          ),
+        ] else
+          const Text(
+            'Associate this passenger count with a registered PUV.',
+            style: TextStyle(
+              fontSize: 12,
+              height: 1.5,
+              color: AppColors.textSecondary,
+            ),
+          ),
       ],
     );
   }
@@ -875,7 +1034,7 @@ class _PassengerCountingScreenState extends State<PassengerCountingScreen> {
 
               Expanded(
                 child: Text(
-                  'Default confidence threshold: 50%',
+                  'Default confidence threshold: 25%',
                   style: TextStyle(
                     fontSize: 12,
                     height: 1.5,
@@ -900,6 +1059,7 @@ class _PassengerCountingScreenState extends State<PassengerCountingScreen> {
   Widget _buildResultsPanel() {
     return DetectionResults(
       status: _detectionStatus,
+      result: _detectionResult,
       errorMessage: _detectionErrorMessage,
     );
   }
