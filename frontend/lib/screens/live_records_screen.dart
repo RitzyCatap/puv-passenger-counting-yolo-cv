@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../constants/app_colors.dart';
+import '../widgets/premium_motion.dart';
 import '../services/api_service.dart';
 import '../services/counting_records_service.dart';
 import '../services/session_manager.dart';
@@ -230,14 +231,11 @@ class _LiveRecordsScreenState extends State<LiveRecordsScreen> {
   }
 
   Widget _panel(Widget child) {
-    return Container(
-      width: double.infinity,
+    return PremiumSurface(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.border),
-      ),
+      color: AppColors.surface,
+      borderColor: AppColors.border,
+      radius: 16,
       child: child,
     );
   }
@@ -258,22 +256,48 @@ class _LiveRecordsScreenState extends State<LiveRecordsScreen> {
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: AppColors.primary, size: 26),
-          const SizedBox(height: 14),
+          Container(
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.primaryLight,
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Icon(icon, color: AppColors.primary, size: 23),
+          ),
+          const SizedBox(height: 16),
           Text(
             title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: AppColors.textSecondary,
-              fontSize: 13,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 7),
-          Text(
-            value,
-            style: const TextStyle(
-              color: AppColors.primary,
-              fontSize: 30,
-              fontWeight: FontWeight.w700,
+          const SizedBox(height: 8),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: const TextStyle(
+                color: AppColors.primary,
+                fontSize: 32,
+                letterSpacing: -1,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            width: 28,
+            height: 3,
+            decoration: BoxDecoration(
+              color: AppColors.chartGreen,
+              borderRadius: BorderRadius.circular(4),
             ),
           ),
         ],
@@ -303,7 +327,7 @@ class _LiveRecordsScreenState extends State<LiveRecordsScreen> {
 
     final columns = width >= 1000
         ? 4
-        : width >= 520
+        : width >= 360
         ? 2
         : 1;
 
@@ -422,16 +446,41 @@ class _LiveRecordsScreenState extends State<LiveRecordsScreen> {
             cells: [
               DataCell(Text('#${record.id}')),
               DataCell(Text(record.puvType)),
-              DataCell(Text('${record.passengers}')),
-              DataCell(Text('${(record.threshold * 100).toStringAsFixed(0)}%')),
               DataCell(
                 Text(
-                  record.status,
-                  style: TextStyle(
+                  '${record.passengers}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+              DataCell(Text('${(record.threshold * 100).toStringAsFixed(0)}%')),
+              DataCell(
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
                     color: record.completed
-                        ? AppColors.success
-                        : AppColors.textSecondary,
-                    fontWeight: FontWeight.w600,
+                        ? AppColors.successLight
+                        : record.status == 'failed'
+                        ? AppColors.errorLight
+                        : AppColors.warningLight,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    record.status,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: record.completed
+                          ? AppColors.success
+                          : record.status == 'failed'
+                          ? AppColors.error
+                          : AppColors.warning,
+                    ),
                   ),
                 ),
               ),
@@ -594,9 +643,8 @@ class _LiveRecordsScreenState extends State<LiveRecordsScreen> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        LinearProgressIndicator(
-                          value: highest == 0 ? 0 : entry.value / highest,
-                          minHeight: 12,
+                        PremiumChartBar(
+                          value: highest == 0 ? 0.0 : entry.value / highest,
                           color: AppColors.chartGreen,
                           backgroundColor: AppColors.surfaceAlt,
                         ),

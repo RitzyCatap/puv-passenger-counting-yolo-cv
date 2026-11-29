@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../constants/app_colors.dart';
 import 'brand_logo.dart';
+import 'premium_motion.dart';
 
 enum DashboardRole { admin, operator }
 
@@ -73,7 +74,9 @@ class DashboardLayout extends StatelessWidget {
 
           drawer: isMobile
               ? Drawer(
-                  width: 280,
+                  width: constraints.maxWidth < 300
+                      ? constraints.maxWidth
+                      : 280,
                   backgroundColor: AppColors.sidebar,
                   child: _buildSidebar(context, isMobile: true),
                 )
@@ -103,7 +106,12 @@ class DashboardLayout extends StatelessWidget {
                         children: [
                           _buildHeader(isMobile),
 
-                          Expanded(child: child),
+                          Expanded(
+                            child: PremiumReveal(
+                              key: ValueKey(selectedSection),
+                              child: child,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -123,11 +131,18 @@ class DashboardLayout extends StatelessWidget {
 
   Widget _buildHeader(bool isMobile) {
     return Container(
-      height: 72,
+      height: isMobile ? 64 : 76,
       padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 28),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
-        border: Border(bottom: BorderSide(color: AppColors.border)),
+        border: const Border(bottom: BorderSide(color: AppColors.border)),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.035),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -154,8 +169,9 @@ class DashboardLayout extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.4,
+                color: AppColors.primary,
               ),
             ),
           ),
@@ -180,7 +196,7 @@ class DashboardLayout extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: AppColors.primaryLight,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
               _isAdmin
@@ -201,7 +217,13 @@ class DashboardLayout extends StatelessWidget {
 
   Widget _buildSidebar(BuildContext context, {required bool isMobile}) {
     return Container(
-      color: AppColors.sidebar,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF153F36), AppColors.primary, AppColors.primaryDark],
+        ),
+      ),
       child: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -213,7 +235,7 @@ class DashboardLayout extends StatelessWidget {
 
             // Allow the complete sidebar to scroll on
             // short screens instead of overflowing.
-            if (constraints.maxHeight < 450) {
+            if (constraints.maxHeight < 480) {
               return SingleChildScrollView(
                 child: Column(
                   children: [
@@ -360,56 +382,68 @@ class DashboardLayout extends StatelessWidget {
         : AppColors.sidebarText;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 5),
-      child: Material(
-        color: isSelected ? AppColors.accent : Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
+      padding: const EdgeInsets.only(bottom: 7),
+      child: AnimatedContainer(
+        duration: MediaQuery.of(context).disableAnimations
+            ? Duration.zero
+            : const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.accent : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
 
-        child: InkWell(
-          borderRadius: BorderRadius.circular(8),
-          hoverColor: AppColors.sidebarHover,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            hoverColor: AppColors.sidebarHover,
 
-          onTap: () {
-            if (isMobile) {
-              Navigator.of(context).pop();
-            }
+            onTap: () {
+              if (isMobile) {
+                Navigator.of(context).pop();
+              }
 
-            onSectionChanged(section);
-          },
+              onSectionChanged(section);
+            },
 
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-            child: Row(
-              children: [
-                Icon(icon, size: 21, color: foregroundColor),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+              child: Row(
+                children: [
+                  Icon(icon, size: 21, color: foregroundColor),
 
-                const SizedBox(width: 12),
+                  const SizedBox(width: 12),
 
-                Expanded(
-                  child: Text(
-                    _sectionTitle(section),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: isSelected
-                          ? FontWeight.w600
-                          : FontWeight.w400,
-                      color: foregroundColor,
+                  Expanded(
+                    child: Text(
+                      _sectionTitle(section),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                        color: foregroundColor,
+                      ),
                     ),
                   ),
-                ),
 
-                if (isSelected)
-                  Container(
-                    width: 5,
-                    height: 5,
-                    decoration: const BoxDecoration(
+                  AnimatedContainer(
+                    duration: MediaQuery.of(context).disableAnimations
+                        ? Duration.zero
+                        : const Duration(milliseconds: 180),
+                    width: isSelected ? 4 : 0,
+                    height: 16,
+                    decoration: BoxDecoration(
                       color: AppColors.primary,
-                      shape: BoxShape.circle,
+                      borderRadius: BorderRadius.circular(4),
                     ),
                   ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -442,7 +476,7 @@ class DashboardLayout extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: AppColors.sidebarHover,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
                   initial,
@@ -490,10 +524,10 @@ class DashboardLayout extends StatelessWidget {
 
           Material(
             color: Colors.transparent,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(12),
 
             child: InkWell(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(12),
               hoverColor: AppColors.sidebarHover,
 
               onTap: () {

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../constants/app_colors.dart';
 
 class AppTextField extends StatefulWidget {
@@ -56,27 +57,20 @@ class _AppTextFieldState extends State<AppTextField> {
           keyboardType: widget.keyboardType,
           validator: widget.validator,
           onChanged: widget.onChanged,
-          obscureText:
-              widget.isPassword && _obscurePassword,
-          maxLines: widget.isPassword
-              ? 1
-              : widget.maxLines,
+          obscureText: widget.isPassword && _obscurePassword,
+          maxLines: widget.isPassword ? 1 : widget.maxLines,
           autocorrect: !widget.isPassword,
           enableSuggestions: !widget.isPassword,
 
-          style: const TextStyle(
-            fontSize: 15,
-            color: AppColors.textPrimary,
-          ),
+          style: const TextStyle(fontSize: 15, color: AppColors.textPrimary),
 
           decoration: InputDecoration(
             hintText: widget.hint,
+            errorMaxLines: 3,
+            hintMaxLines: 1,
 
             prefixIcon: widget.prefixIcon != null
-                ? Icon(
-                    widget.prefixIcon,
-                    size: 20,
-                  )
+                ? Icon(widget.prefixIcon, size: 20)
                 : null,
 
             suffixIcon: widget.isPassword
@@ -90,12 +84,13 @@ class _AppTextFieldState extends State<AppTextField> {
                           : Icons.visibility_off_outlined,
                       size: 20,
                     ),
-                    onPressed: () {
-                      setState(() {
-                        _obscurePassword =
-                            !_obscurePassword;
-                      });
-                    },
+                    onPressed: !widget.enabled
+                        ? null
+                        : () {
+                            setState(() {
+                              _obscurePassword = !_obscurePassword;
+                            });
+                          },
                   )
                 : null,
           ),

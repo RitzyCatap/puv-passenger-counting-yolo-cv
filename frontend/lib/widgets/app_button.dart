@@ -1,11 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../constants/app_colors.dart';
 
-enum AppButtonType {
-  primary,
-  secondary,
-  danger,
-}
+enum AppButtonType { primary, secondary, danger }
 
 class AppButton extends StatelessWidget {
   final String label;
@@ -27,17 +24,15 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isSecondary =
-        type == AppButtonType.secondary;
+    final bool isSecondary = type == AppButtonType.secondary;
 
     final Color foregroundColor = isSecondary
         ? AppColors.primary
         : AppColors.textLight;
 
-    final Color backgroundColor =
-        type == AppButtonType.danger
-            ? AppColors.error
-            : AppColors.primary;
+    final Color backgroundColor = type == AppButtonType.danger
+        ? AppColors.error
+        : AppColors.primary;
 
     final Widget content = Row(
       mainAxisSize: MainAxisSize.min,
@@ -54,10 +49,7 @@ class AppButton extends StatelessWidget {
           ),
           const SizedBox(width: 10),
         ] else if (icon != null) ...[
-          Icon(
-            icon,
-            size: 19,
-          ),
+          Icon(icon, size: 19),
           const SizedBox(width: 9),
         ],
 
@@ -70,8 +62,7 @@ class AppButton extends StatelessWidget {
       ],
     );
 
-    final VoidCallback? action =
-        isLoading ? null : onPressed;
+    final VoidCallback? action = isLoading ? null : onPressed;
 
     final Widget button = isSecondary
         ? OutlinedButton(
@@ -80,19 +71,15 @@ class AppButton extends StatelessWidget {
               foregroundColor: AppColors.primary,
               backgroundColor: AppColors.surface,
               minimumSize: const Size(0, 48),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 22,
-                vertical: 14,
-              ),
-              side: const BorderSide(
-                color: AppColors.border,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+              side: const BorderSide(color: AppColors.border),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(12),
               ),
               textStyle: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
+                letterSpacing: 0.1,
               ),
             ),
             child: content,
@@ -108,26 +95,22 @@ class AppButton extends StatelessWidget {
               disabledForegroundColor: isLoading
                   ? foregroundColor
                   : AppColors.disabledText,
-              elevation: 0,
+              elevation: 1,
+              shadowColor: backgroundColor.withValues(alpha: 0.18),
               minimumSize: const Size(0, 48),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 22,
-                vertical: 14,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(12),
               ),
               textStyle: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
+                letterSpacing: 0.1,
               ),
             ),
             child: content,
           );
 
-    return SizedBox(
-      width: fullWidth ? double.infinity : null,
-      child: button,
-    );
+    return SizedBox(width: fullWidth ? double.infinity : null, child: button);
   }
 }
