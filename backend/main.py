@@ -1,7 +1,10 @@
+﻿
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
 from db import get_connection
 from app.api.routes import puvs, auth, counting_records
+
 
 app = FastAPI(
     title="PUV Passenger Counting API",
@@ -15,12 +18,14 @@ app = FastAPI(
 
 # ============================================================
 # CORS CONFIGURATION
-# Allows the local Flutter Web frontend to access the API.
+# Allows local Flutter Web and deployed Cloudflare Pages
+# frontend applications to access the API.
 # ============================================================
 
 allowed_origins = [
     "http://localhost:8080",
     "http://127.0.0.1:8080",
+    "https://puv-passenger-counting-yolo-cv.pages.dev",
 ]
 
 app.add_middleware(
@@ -52,10 +57,18 @@ app.include_router(auth.router)
 app.include_router(counting_records.router)
 
 
+# ============================================================
+# HEALTH CHECK
+# ============================================================
+
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
 
+
+# ============================================================
+# DATABASE HEALTH CHECK
+# ============================================================
 
 @app.get("/db-health")
 def database_health_check():
