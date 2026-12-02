@@ -1,3 +1,4 @@
+
 import 'package:material_ui/material_ui.dart';
 
 import '../constants/app_colors.dart';
@@ -31,6 +32,7 @@ class _PuvManagementScreenState extends State<PuvManagementScreen> {
   bool _loading = false;
   bool _hasLoaded = false;
   String? _loadError;
+  int? _deletingPuvId;
 
   bool get _isAdmin => widget.role == DashboardRole.admin;
 
@@ -119,7 +121,7 @@ class _PuvManagementScreenState extends State<PuvManagementScreen> {
   }
 
   Future<void> _openVehicleDialog({PuvModel? existing}) async {
-    if (!_canModify || _loading) return;
+    if (!_canModify || _loading || _deletingPuvId != null) return;
 
     final saved = await showDialog<bool>(
       context: context,
@@ -142,6 +144,117 @@ class _PuvManagementScreenState extends State<PuvManagementScreen> {
     );
 
     await _loadPuvs();
+  }
+
+  // ==========================================================
+  // DELETE PUV
+  // ==========================================================
+
+  Future<void> _deletePuv(PuvModel record) async {
+    if (!_canModify || _loading || _deletingPuvId != null) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          title: const Text(
+            'Delete PUV?',
+            style: TextStyle(
+              color: AppColors.primary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          content: Text(
+            'Are you sure you want to delete ${record.puvType} '
+            '(PUV ID ${record.puvId})? This action cannot be undone.',
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              height: 1.5,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.error,
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (!mounted || confirmed != true) return;
+
+    final token = _session.accessToken;
+
+    if (token == null || !_session.isAdmin) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Administrator access is required.'),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _deletingPuvId = record.puvId;
+    });
+
+    try {
+      await _puvService.deletePuv(
+        puvId: record.puvId,
+        accessToken: token,
+      );
+
+      if (!mounted || _session.accessToken != token) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${record.puvType} (PUV ID ${record.puvId}) '
+            'was deleted successfully.',
+          ),
+        ),
+      );
+
+      await _loadPuvs();
+    } on ApiException catch (error) {
+      if (!mounted || _session.accessToken != token) return;
+
+      if (error.statusCode == 401) {
+        _session.clearSession();
+        return;
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.message)),
+      );
+    } catch (_) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Unable to delete the PUV. Please try again.'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _deletingPuvId = null;
+        });
+      }
+    }
   }
 
   // ==========================================================
@@ -273,7 +386,7 @@ class _PuvManagementScreenState extends State<PuvManagementScreen> {
 
                 Text(
                   _isAdmin
-                      ? 'Administrators can register and update '
+                      ? 'Administrators can register, update, and delete '
                             'public utility vehicle information.'
                       : 'Operators can view registered vehicles '
                             'but cannot create or modify PUV records.',
@@ -550,6 +663,10 @@ class _PuvManagementScreenState extends State<PuvManagementScreen> {
     );
   }
 
+  // ==========================================================
+  // VEHICLE ROW WITH EDIT AND DELETE
+  // ==========================================================
+
   Widget _buildVehicleRow(PuvModel record, bool isMobile) {
     const style = TextStyle(fontSize: 13, color: AppColors.textPrimary);
 
@@ -585,11 +702,36 @@ class _PuvManagementScreenState extends State<PuvManagementScreen> {
                 if (_canModify) ...[
                   const SizedBox(height: 12),
 
-                  AppButton(
-                    label: 'Edit PUV',
-                    icon: Icons.edit_outlined,
-                    type: AppButtonType.secondary,
-                    onPressed: () => _openVehicleDialog(existing: record),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: AppButton(
+                          label: 'Edit PUV',
+                          icon: Icons.edit_outlined,
+                          type: AppButtonType.secondary,
+                          onPressed: _deletingPuvId == null
+                              ? () => _openVehicleDialog(existing: record)
+                              : null,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      IconButton(
+                        tooltip: 'Delete PUV',
+                        onPressed: _deletingPuvId == null && !_loading
+                            ? () => _deletePuv(record)
+                            : null,
+                        icon: _deletingPuvId == record.puvId
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.delete_outline),
+                        color: AppColors.error,
+                      ),
+                    ],
                   ),
                 ],
               ],
@@ -613,18 +755,40 @@ class _PuvManagementScreenState extends State<PuvManagementScreen> {
                 if (_isAdmin)
                   Expanded(
                     flex: 2,
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: IconButton(
-                        tooltip: 'Edit PUV',
-                        icon: const Icon(
-                          Icons.edit_outlined,
-                          color: AppColors.primary,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: 'Edit PUV',
+                          icon: const Icon(
+                            Icons.edit_outlined,
+                            color: AppColors.primary,
+                          ),
+                          onPressed: _canModify && _deletingPuvId == null
+                              ? () => _openVehicleDialog(existing: record)
+                              : null,
                         ),
-                        onPressed: _canModify
-                            ? () => _openVehicleDialog(existing: record)
-                            : null,
-                      ),
+                        IconButton(
+                          tooltip: 'Delete PUV',
+                          icon: _deletingPuvId == record.puvId
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.delete_outline,
+                                  color: AppColors.error,
+                                ),
+                          onPressed: _canModify &&
+                                  !_loading &&
+                                  _deletingPuvId == null
+                              ? () => _deletePuv(record)
+                              : null,
+                        ),
+                      ],
                     ),
                   ),
               ],

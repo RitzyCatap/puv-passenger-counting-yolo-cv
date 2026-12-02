@@ -1,3 +1,4 @@
+
 import '../constants/api_config.dart';
 import '../models/puv_model.dart';
 import 'api_service.dart';
@@ -75,6 +76,19 @@ class PuvService {
     return _parsePuv(data);
   }
 
+  // Delete an existing PUV.
+  Future<void> deletePuv({
+    required int puvId,
+    String? accessToken,
+  }) async {
+    _validatePuvId(puvId);
+
+    await _apiService.delete(
+      ApiConfig.puvById(puvId),
+      accessToken: accessToken,
+    );
+  }
+
   // Convert API response into a validated PUV model.
   PuvModel _parsePuv(dynamic data) {
     if (data is! Map<String, dynamic>) {
@@ -90,7 +104,7 @@ class PuvService {
     }
   }
 
-  // Validate the PUV ID before sending a request.
+  // Validate the PUV ID before sending the request.
   void _validatePuvId(int puvId) {
     if (puvId <= 0 || puvId > 2147483647) {
       throw ArgumentError('Invalid PUV ID.');
