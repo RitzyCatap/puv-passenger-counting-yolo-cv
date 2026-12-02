@@ -17,7 +17,7 @@ class CountingService {
     required Uint8List imageBytes,
     required double confidenceThreshold,
     required String accessToken,
-    int? puvId,
+    required int puvId,
   }) async {
     try {
       final response = await _client

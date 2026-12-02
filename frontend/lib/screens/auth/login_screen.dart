@@ -104,10 +104,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
       if (!mounted) return;
 
-      if (session.user.isAdmin) {
-        context.go('/dashboard/admin');
-      } else if (session.user.isOperator) {
-        context.go('/dashboard/operator');
+      if (session.user.isAdmin || session.user.isOperator) {
+        context.go('/login-loading');
+      } else {
+        _sessionManager.clearSession();
+        setState(() {
+          _errorMessage = 'This account does not have dashboard access.';
+        });
       }
     } on ApiException catch (error) {
       if (!mounted) return;

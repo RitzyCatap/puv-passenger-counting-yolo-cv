@@ -385,6 +385,10 @@ class DetectionResults extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          _buildCompletionBanner(detectionResult),
+
+          const SizedBox(height: 18),
+
           _buildStatistics(detectionResult),
 
           const SizedBox(height: 24),
@@ -425,6 +429,62 @@ class DetectionResults extends StatelessWidget {
           const SizedBox(height: 20),
 
           _buildDetectedPersons(detectionResult),
+        ],
+      ),
+    );
+  }
+
+  // ==========================================================
+  // COMPLETION BANNER
+  // ==========================================================
+
+  Widget _buildCompletionBanner(PassengerDetectionResult result) {
+    final count = result.passengerCount;
+    final message = count == 0
+        ? 'No persons were detected at the selected confidence threshold.'
+        : '$count ${count == 1 ? 'person' : 'people'} detected successfully.';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.successLight,
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: AppColors.success),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.check_circle_rounded,
+            color: AppColors.success,
+            size: 25,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Detection completed successfully',
+                  style: TextStyle(
+                    color: AppColors.success,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  message,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 13,
+                    height: 1.45,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

@@ -287,6 +287,15 @@ class _PassengerCountingScreenState extends State<PassengerCountingScreen> {
       return;
     }
 
+    final selectedPuvId = _selectedPuvId;
+
+    if (selectedPuvId == null) {
+      setState(() {
+        _errorMessage = 'Please select a registered PUV before processing.';
+      });
+      return;
+    }
+
     final token = _session.accessToken;
 
     if (token == null) {
@@ -310,7 +319,7 @@ class _PassengerCountingScreenState extends State<PassengerCountingScreen> {
         imageBytes: image,
         confidenceThreshold: _confidenceThreshold,
         accessToken: token,
-        puvId: _selectedPuvId,
+        puvId: selectedPuvId,
       );
 
       if (!mounted || _session.accessToken != token) return;
@@ -319,6 +328,22 @@ class _PassengerCountingScreenState extends State<PassengerCountingScreen> {
         _detectionResult = result;
         _detectionStatus = DetectionStatus.completed;
       });
+
+      final count = result.passengerCount;
+      final completionMessage = count == 0
+          ? 'Detection completed. No persons detected at the selected threshold.'
+          : 'Detection completed: $count ${count == 1 ? 'passenger' : 'passengers'} detected.';
+
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(completionMessage),
+            backgroundColor: AppColors.success,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 4),
+          ),
+        );
     } on ApiException catch (error) {
       if (!mounted || _session.accessToken != token) return;
 
@@ -841,15 +866,18 @@ class _PassengerCountingScreenState extends State<PassengerCountingScreen> {
   }
 
   // ==========================================================
-  // OPTIONAL PUV SELECTION
+  // REQUIRED PUV SELECTION
   // ==========================================================
 
   Widget _buildPuvSelector() {
+    final canChangeSelection =
+        !_isProcessing && !_isPickingImage && !_loadingPuvs;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Select PUV (optional)',
+          'Select PUV (required)',
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
@@ -857,7 +885,6 @@ class _PassengerCountingScreenState extends State<PassengerCountingScreen> {
           ),
         ),
         const SizedBox(height: 8),
-
         InputDecorator(
           decoration: const InputDecoration(
             prefixIcon: Icon(Icons.directions_bus_outlined),
@@ -865,39 +892,34 @@ class _PassengerCountingScreenState extends State<PassengerCountingScreen> {
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<int>(
-              value: _selectedPuvId ?? 0,
+              value: _selectedPuvId,
+              hint: const Text('Select a registered PUV'),
               isExpanded: true,
-              items: [
-                const DropdownMenuItem<int>(
-                  value: 0,
-                  child: Text('No vehicle selected'),
-                ),
-                ..._availablePuvs.map(
-                  (puv) => DropdownMenuItem<int>(
-                    value: puv.puvId,
-                    child: Text(
-                      '${puv.puvType} #${puv.puvId} '
-                      '(${puv.capacity} capacity)',
-                      overflow: TextOverflow.ellipsis,
+              items: _availablePuvs
+                  .map(
+                    (puv) => DropdownMenuItem<int>(
+                      value: puv.puvId,
+                      child: Text(
+                        '${puv.puvType} #${puv.puvId} '
+                        '(${puv.capacity} capacity)',
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                ),
-              ],
-              onChanged: _isProcessing || _isPickingImage || _loadingPuvs
+                  )
+                  .toList(),
+              onChanged: !canChangeSelection || _availablePuvs.isEmpty
                   ? null
                   : (value) {
                       setState(() {
-                        _selectedPuvId = value == 0 ? null : value;
-
+                        _selectedPuvId = value;
+                        _errorMessage = null;
                         _resetDetectionResults();
                       });
                     },
             ),
           ),
         ),
-
         const SizedBox(height: 8),
-
         if (_loadingPuvs)
           const LinearProgressIndicator()
         else if (_puvLoadError != null) ...[
@@ -909,9 +931,18 @@ class _PassengerCountingScreenState extends State<PassengerCountingScreen> {
             onPressed: _isProcessing ? null : _loadPuvs,
             child: const Text('Retry loading vehicles'),
           ),
-        ] else
+        ] else if (_availablePuvs.isEmpty)
           const Text(
-            'Associate this passenger count with a registered PUV.',
+            'No registered PUVs are available. Ask an administrator to register a vehicle before counting.',
+            style: TextStyle(
+              fontSize: 12,
+              height: 1.5,
+              color: AppColors.error,
+            ),
+          )
+        else
+          const Text(
+            'Required. Select the registered vehicle associated with this counting record.',
             style: TextStyle(
               fontSize: 12,
               height: 1.5,

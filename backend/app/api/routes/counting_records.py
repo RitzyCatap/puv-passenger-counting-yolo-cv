@@ -82,8 +82,7 @@ class CountingRequest(BaseModel):
         allow_inf_nan=False
     )
 
-    puv_id: int | None = Field(
-        default=None,
+    puv_id: int = Field(
         gt=0,
         le=2147483647
     )
@@ -238,23 +237,21 @@ def create_counting_record(
 
                 with conn.cursor() as cur:
 
-                    if body.puv_id is not None:
+                    cur.execute(
+                        """
+                        SELECT puv_id
+                        FROM passenger_counting.puvs_tbl
+                        WHERE puv_id = %s
+                        FOR KEY SHARE
+                        """,
+                        (body.puv_id,)
+                    )
 
-                        cur.execute(
-                            """
-                            SELECT puv_id
-                            FROM passenger_counting.puvs_tbl
-                            WHERE puv_id = %s
-                            FOR KEY SHARE
-                            """,
-                            (body.puv_id,)
+                    if cur.fetchone() is None:
+                        raise HTTPException(
+                            status_code=404,
+                            detail="Selected PUV was not found."
                         )
-
-                        if cur.fetchone() is None:
-                            raise HTTPException(
-                                status_code=404,
-                                detail="Selected PUV was not found."
-                            )
 
                     cur.execute(
                         """

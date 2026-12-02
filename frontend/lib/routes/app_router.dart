@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import '../screens/home_screen.dart';
 import '../screens/auth/login_screen.dart';
+import '../screens/auth/post_login_loading_screen.dart';
 import '../screens/admin/admin_dashboard.dart';
 import '../screens/operator/operator_dashboard.dart';
 import '../services/session_manager.dart';
@@ -19,6 +20,11 @@ class AppRouter {
       final path = state.uri.path;
 
       final isAuthenticated = _session.isAuthenticated;
+      final isPostLoginLoadingRoute = path == '/login-loading';
+
+      if (isPostLoginLoadingRoute && !isAuthenticated) {
+        return '/login';
+      }
 
       final isAdminRoute =
           path == '/dashboard/admin' || path == '/preview/admin';
@@ -45,7 +51,7 @@ class AppRouter {
       }
 
       if (isAuthenticated && path == '/login') {
-        return _session.isAdmin ? '/dashboard/admin' : '/dashboard/operator';
+        return '/login-loading';
       }
 
       return null;
@@ -65,6 +71,14 @@ class AppRouter {
         name: 'login',
         builder: (context, state) {
           return const LoginScreen();
+        },
+      ),
+
+      GoRoute(
+        path: '/login-loading',
+        name: 'postLoginLoading',
+        builder: (context, state) {
+          return const PostLoginLoadingScreen();
         },
       ),
 
