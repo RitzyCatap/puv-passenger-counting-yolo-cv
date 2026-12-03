@@ -21,3 +21,15 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+
+
+# Local reference archives
+/SakaySense_Lib.zip
+/SakaySense_UI_Review.zip
+
+# Local defense backups
+/backup_before_defense_20261202_130122/
+/backup_before_defense_patch_20261202_130514/
+
+# Local database backups
+/database/backups/
