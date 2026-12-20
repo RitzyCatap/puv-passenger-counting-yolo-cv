@@ -219,7 +219,7 @@ def create_counting_record(
                 raise RuntimeError("Invalid detection result.")
 
             normalized_bytes = (
-                temporary / "normalized.jpg"
+                temporary / "annotated.jpg"
             ).read_bytes()
 
             IMAGE_STORAGE.mkdir(

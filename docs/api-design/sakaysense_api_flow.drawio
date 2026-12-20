@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="Q95IqjALIRfcmB9bOt2I">
+    <mxGraphModel dx="1609" dy="823" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-4" edge="1" parent="1" source="mOPYhXNPAElg1oVwCjjI-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="mOPYhXNPAElg1oVwCjjI-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-6" connectable="0" parent="mOPYhXNPAElg1oVwCjjI-4" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="&#xa;&lt;code&gt;Sends passenger-counting request&lt;/code&gt;&#xa;&#xa;" vertex="1">
+          <mxGeometry relative="1" x="0.05" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;Flutter Web Client&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Operator Dashboard&lt;/div&gt;&lt;div&gt;Select PUV&lt;/div&gt;&lt;div&gt;Upload Image&lt;/div&gt;&lt;div&gt;Set Confidence Threshold&lt;/div&gt;&lt;div&gt;Click Count Passengers&lt;/div&gt;" vertex="1">
+          <mxGeometry height="160" width="160" x="90" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-8" edge="1" parent="1" source="mOPYhXNPAElg1oVwCjjI-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="mOPYhXNPAElg1oVwCjjI-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-9" connectable="0" parent="mOPYhXNPAElg1oVwCjjI-8" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="&#xa;&lt;code&gt;Routes request to endpoint&lt;/code&gt;&#xa;&#xa;" vertex="1">
+          <mxGeometry relative="1" x="0.0014" y="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="HTTP RequestPOST /api/counting-recordsAuthorization: Bearer &lt;JWT&gt;Content-Type: application/jsonJSON Body:- puv_id- image_base64- confidence_threshold" vertex="1">
+          <mxGeometry height="160" width="160" x="540" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-11" edge="1" parent="1" source="mOPYhXNPAElg1oVwCjjI-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="mOPYhXNPAElg1oVwCjjI-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-12" connectable="0" parent="mOPYhXNPAElg1oVwCjjI-11" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="&#xa;&lt;code&gt;Checks user identity and role&lt;/code&gt;&#xa;&#xa;" vertex="1">
+          <mxGeometry relative="1" x="0.0109" y="-1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;FastAPI Backend&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Route:&lt;/div&gt;&lt;div&gt;POST /api/counting-records&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Framework:&lt;/div&gt;&lt;div&gt;FastAPI&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(#000000, var(--ge-light-color, #ffffff));&quot;&gt;Handler:&lt;/span&gt;&lt;/div&gt;&lt;div&gt;create_counting_record()&lt;/div&gt;" vertex="1">
+          <mxGeometry height="150" width="170" x="140" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-14" edge="1" parent="1" source="mOPYhXNPAElg1oVwCjjI-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="mOPYhXNPAElg1oVwCjjI-13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-15" connectable="0" parent="mOPYhXNPAElg1oVwCjjI-14" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="&lt;code&gt;Validates request data&lt;/code&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.2834" y="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-32" edge="1" parent="1" source="mOPYhXNPAElg1oVwCjjI-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="mOPYhXNPAElg1oVwCjjI-28">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-36" connectable="0" parent="mOPYhXNPAElg1oVwCjjI-32" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="Invalid or Expired token" vertex="1">
+          <mxGeometry relative="1" x="0.2273" y="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;Authentication &amp;amp; Authorization&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;- Verify Bearer JWT&lt;/div&gt;&lt;div&gt;- Check token validity&lt;/div&gt;&lt;div&gt;- Allow admin or operator&lt;/div&gt;&lt;div&gt;- Reject unauthorized requests&lt;/div&gt;" vertex="1">
+          <mxGeometry height="150" width="160" x="620" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-17" edge="1" parent="1" source="mOPYhXNPAElg1oVwCjjI-13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="mOPYhXNPAElg1oVwCjjI-16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-18" connectable="0" parent="mOPYhXNPAElg1oVwCjjI-17" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="&#xa;&lt;code&gt;Passes validated image for processing&lt;/code&gt;&#xa;&#xa;" vertex="1">
+          <mxGeometry relative="1" x="0.2892" y="-1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-30" edge="1" parent="1" source="mOPYhXNPAElg1oVwCjjI-13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="mOPYhXNPAElg1oVwCjjI-28">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-35" connectable="0" parent="mOPYhXNPAElg1oVwCjjI-30" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="&lt;font face=&quot;monospace&quot;&gt;Invalid request data&lt;/font&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.4808" y="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;Server-Side Validation&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;- Validate PUV ID&lt;/div&gt;&lt;div&gt;- Validate confidence threshold (0–1)&lt;/div&gt;&lt;div&gt;- Validate Base64 image&lt;/div&gt;&lt;div&gt;- Check image format and size&lt;/div&gt;&lt;div&gt;- Reject invalid input&lt;/div&gt;" vertex="1">
+          <mxGeometry height="160" width="160" x="930" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-20" edge="1" parent="1" source="mOPYhXNPAElg1oVwCjjI-16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=0.5;entryY=0.053;entryDx=0;entryDy=0;entryPerimeter=0;" target="mOPYhXNPAElg1oVwCjjI-19">
+          <mxGeometry relative="1" x="-0.0229" as="geometry" />
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-21" connectable="0" parent="mOPYhXNPAElg1oVwCjjI-20" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="&#xa;&lt;code&gt;Stores counting record and detection details&lt;/code&gt;&#xa;&#xa;" vertex="1">
+          <mxGeometry relative="1" x="-0.0304" y="-2" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-23" edge="1" parent="1" source="mOPYhXNPAElg1oVwCjjI-16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="mOPYhXNPAElg1oVwCjjI-22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-24" connectable="0" parent="mOPYhXNPAElg1oVwCjjI-23" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="&lt;code&gt;Returns counting result as JSON&lt;/code&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.025" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;Passenger Counting Service&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;- Process validated image&lt;/div&gt;&lt;div&gt;- Call passenger_worker.py&lt;/div&gt;&lt;div&gt;- Run YOLO person detection&lt;/div&gt;&lt;div&gt;- Apply confidence threshold&lt;/div&gt;&lt;div&gt;- Generate bounding boxes&lt;/div&gt;&lt;div&gt;- Calculate passenger count&lt;/div&gt;" vertex="1">
+          <mxGeometry height="160" width="160" x="380" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-19" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;" value="&lt;div&gt;PostgreSQL Database&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Schema:&lt;/div&gt;&lt;div&gt;passenger_counting&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Tables:&lt;/div&gt;&lt;div&gt;- counting_records_tbl&lt;/div&gt;&lt;div&gt;- detection_tbl&lt;/div&gt;&lt;div&gt;- puvs_tbl&lt;/div&gt;&lt;div&gt;- users_tbl&lt;/div&gt;" vertex="1">
+          <mxGeometry height="190" width="180" x="720" y="695" as="geometry" />
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-22" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;HTTP Response&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Status: 201 Created&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Result:&lt;/div&gt;&lt;div&gt;- Passenger count&lt;/div&gt;&lt;div&gt;- Annotated image path&lt;/div&gt;&lt;div&gt;- Counting record details&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="140" x="70" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-25" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;Flutter UI Result&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;- Display passenger count&lt;/div&gt;&lt;div&gt;- Show annotated image&lt;/div&gt;&lt;div&gt;- Show counting result&lt;/div&gt;&lt;div&gt;- Update dashboard state&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="150" x="490" y="730" as="geometry" />
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-26" edge="1" parent="1" source="mOPYhXNPAElg1oVwCjjI-22" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=-0.011;entryY=0.637;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="mOPYhXNPAElg1oVwCjjI-25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-27" connectable="0" parent="mOPYhXNPAElg1oVwCjjI-26" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="&lt;code&gt;Returns JSON result to Flutter&lt;/code&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.1321" y="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-28" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;Error Handling&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Possible HTTP Errors:&lt;/div&gt;&lt;div&gt;- 401 Unauthorized&lt;/div&gt;&lt;div&gt;- 403 Forbidden&lt;/div&gt;&lt;div&gt;- 422 Validation Error&lt;/div&gt;&lt;div&gt;- 500 Internal Server Error&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Flutter:&lt;/div&gt;&lt;div&gt;- Display error message&lt;/div&gt;&lt;div&gt;- Keep user informed&lt;/div&gt;" vertex="1">
+          <mxGeometry height="170" width="170" x="1070" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="mOPYhXNPAElg1oVwCjjI-37" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;LEGEND&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Rounded Rectangle – Process / Component&lt;/div&gt;&lt;div&gt;Cylinder – PostgreSQL Database&lt;/div&gt;&lt;div&gt;Solid Arrow – Request / Data Flow&lt;/div&gt;&lt;div&gt;Dashed Arrow – Error Flow&lt;/div&gt;" vertex="1">
+          <mxGeometry height="130" width="300" x="1020" y="720" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
