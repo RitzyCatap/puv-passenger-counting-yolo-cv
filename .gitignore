@@ -33,3 +33,7 @@ Thumbs.db
 
 # Local database backups
 /database/backups/
+
+# Temporary backup files
+*.backup
+*.backup2
