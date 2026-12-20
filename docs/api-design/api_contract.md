@@ -1,18 +1,18 @@
-\# Part E – Initial API Contract
+﻿# Part E – Initial API Contract
 
 
 
-\*\*Project:\*\* PUV Passenger Counting Using YOLO-Based Computer Vision
+**Project:** PUV Passenger Counting Using YOLO-Based Computer Vision
 
-\*\*System Name:\*\* SakaySense
+**System Name:** SakaySense
 
-\*\*Backend:\*\* FastAPI
+**Backend:** FastAPI
 
-\*\*Database:\*\* PostgreSQL
+**Database:** PostgreSQL
 
 
 
-\## 1. EP-01 – User Login
+## 1. EP-01 – User Login
 
 
 
@@ -58,7 +58,7 @@ Example Request:
 
 
 
-\## 2. EP-07 – Passenger Counting
+## 2. EP-07 – Passenger Counting
 
 
 
@@ -106,7 +106,7 @@ Example Request:
 
 
 
-\## 3. EP-04 – View Registered PUVs
+## 3. EP-04 – View Registered PUVs
 
 
 
@@ -138,7 +138,7 @@ Example Request:
 
 
 
-\## 4. EP-08 – View Passenger Counting Records
+## 4. EP-08 – View Passenger Counting Records
 
 
 
@@ -174,7 +174,7 @@ Example Request:
 
 
 
-\# 15. HTTP Status Codes and Structured Responses
+# 15. HTTP Status Codes and Structured Responses
 
 
 
@@ -210,11 +210,11 @@ Example Request:
 
 
 
-\# 16. JSON Request / Response and Error Design
+# 16. JSON Request / Response and Error Design
 
 
 
-\## Example Success Response
+## Example Success Response
 
 
 
@@ -242,7 +242,7 @@ HTTP 201 Created
 
 
 
-\## Example Error Response
+## Example Error Response
 
 
 
@@ -262,7 +262,7 @@ The API uses predictable JSON response fields and safe error messages. Passwords
 
 
 
-\## Contract Quality Checklist
+## Contract Quality Checklist
 
 
 
